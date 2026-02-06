@@ -1,0 +1,16 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RoadReburn", "RoadReburn\RoadReburn.csproj", "{6FBD5C4B-C0D6-46EC-B24E-91F6738400FF}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{6FBD5C4B-C0D6-46EC-B24E-91F6738400FF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6FBD5C4B-C0D6-46EC-B24E-91F6738400FF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6FBD5C4B-C0D6-46EC-B24E-91F6738400FF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6FBD5C4B-C0D6-46EC-B24E-91F6738400FF}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
