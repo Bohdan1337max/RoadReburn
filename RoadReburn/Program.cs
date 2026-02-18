@@ -8,6 +8,11 @@ const string PageRloadMethod = "Page.reload";
 const string ClickButtonMethod = "Runtime.evaluate";
 const string WikiUrl = "https://pl.wikipedia.org/wiki/Wikipedia";
 
+JsonSerializerOptions JsonOptions = new JsonSerializerOptions 
+{ 
+    PropertyNameCaseInsensitive = true, 
+};
+
 int _currentId = 0;
 
 using var ws = new ClientWebSocket();
@@ -20,7 +25,9 @@ await SendCommandAsync(OpenTabMethod, new TargetParams(WikiUrl) , ws);
 
 Task.Delay(5000).Wait();
 
-var response =  await CheckBufferAsync();
+var responseString =  await ReceiveFullMessageAsync(ws);
+var response = JsonSerializer.Deserialize<WebSocketResponse>(responseString, JsonOptions);
+
 var TargetUri = "ws://localhost:9222/devtools/page/" + response.Result.TargetId;
 
 using var Wikiws = new ClientWebSocket();
@@ -30,12 +37,12 @@ await Wikiws.ConnectAsync(new Uri(TargetUri), CancellationToken.None);
 await SendCommandAsync(ClickButtonMethod,new EvaluateParams("document.querySelector(\"#skin-client-prefs-vector-feature-custom-font-size > div.vector-menu-content > ul > li > div > form > div:nth-child(1) > label > span\").click()"), Wikiws);
     
 
-//Test serialization method
+
 async Task<int> SendCommandAsync(string method, object @params, ClientWebSocket socket)
 {
     int id = Interlocked.Increment(ref _currentId);
-     var command = new
-     {
+    var command = new
+    {
         id = id,
         method =  method,
         @params = @params,
@@ -61,25 +68,24 @@ async Task<string?> GetTargetWebSocketUrlAsync()
     
     var response = client.GetStringAsync(Url).Result;
     
-    var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-    
-    var target = JsonSerializer.Deserialize<ChromeTarget>(response, options);
+    var target = JsonSerializer.Deserialize<ChromeTarget>(response, JsonOptions);
     
     return target.WebSocketDebuggerUrl;
 }
 
-async Task<WebSocketResponse> CheckBufferAsync()
+async Task<string> ReceiveFullMessageAsync(ClientWebSocket socket)
 {
+    using var stream = new MemoryStream();
     var buffer = new ArraySegment<byte>(new byte[1024]);
-    var result = await ws.ReceiveAsync( buffer, CancellationToken.None);
-    
-    var actualData = buffer.Slice(0, result.Count);
-    
-    var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-    var responseJson = JsonSerializer.Deserialize<WebSocketResponse>(actualData, options);
+    WebSocketReceiveResult result;
 
-    return responseJson;
+    do
+    {
+        result = await socket.ReceiveAsync(buffer, CancellationToken.None);
+        stream.Write(buffer.Array, 0, result.Count);
+    } while (!result.EndOfMessage);
 
+    return Encoding.UTF8.GetString(stream.ToArray());
 }
 
 public record TargetParams(string url);
